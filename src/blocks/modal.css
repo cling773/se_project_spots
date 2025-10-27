@@ -39,8 +39,8 @@
   height: 40px;
   border: none;
   z-index: 2;
-  background: transparent url(../images/modal-default-close.png) no-repeat
-    center / contain;
+  background: transparent url(../images/close-btn-icon.svg) no-repeat center /
+    contain;
   opacity: 0.95;
   cursor: pointer;
 }

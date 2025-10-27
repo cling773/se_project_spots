@@ -1,28 +1,103 @@
+import "./index.css";
+
+import {
+  enableValidation,
+  validationSettings,
+  resetValidationState,
+  resetFormAfterSubmit,
+} from "../scripts/validation.js";
+
+import img1 from "../images/1-photo-by-moritz-feldmann-from-pexels.jpg";
+import img2 from "../images/2-photo-by-ceiline-from-pexels.jpg";
+import img3 from "../images/3-photo-by-tubanur-dogan-from-pexels.jpg";
+import img4 from "../images/4-photo-by-maurice-laschet-from-pexels.jpg";
+import img5 from "../images/5-photo-by-van-anh-nguyen-from-pexels.jpg";
+import img6 from "../images/6-photo-by-moritz-feldmann-from-pexels.jpg";
+
+import closeIcon from "../images/preview_close.png";
+import likeIcon from "../images/Like-Icon.svg";
+import likeActive from "../images/liked_active.png";
+import likeActiveHover from "../images/liked_active_hover.png";
+import closeDark from "../images/close-btn-icon.svg";
+import deleteIcon from "../images/delete.png";
+import deleteHover from "../images/delete_hover.png";
+
+document.addEventListener("DOMContentLoaded", () => {
+  enableValidation(validationSettings);
+});
+
+function wireDeleteButton(btn, cardElement) {
+  if (!btn) return;
+  btn.style.backgroundImage = `url(${deleteIcon})`;
+  btn.style.backgroundRepeat = "no-repeat";
+  btn.style.backgroundSize = "contain";
+  btn.style.backgroundPosition = "center";
+  btn.style.opacity = "0.85";
+
+  btn.addEventListener("mouseenter", () => {
+    btn.style.backgroundImage = `url(${deleteHover})`;
+    btn.style.opacity = "1";
+  });
+  btn.addEventListener("mouseleave", () => {
+    btn.style.backgroundImage = `url(${deleteIcon})`;
+    btn.style.opacity = "0.85";
+  });
+
+  btn.addEventListener("click", () => {
+    cardElement.remove();
+  });
+}
+
+function wireLikeButton(btn) {
+  if (!btn) return;
+
+  btn.style.backgroundRepeat = "no-repeat";
+  btn.style.backgroundSize = "contain";
+  btn.style.backgroundPosition = "center";
+
+  const setIcon = () => {
+    btn.style.backgroundImage = btn.classList.contains("card__like-btn_active")
+      ? `url(${likeActive})`
+      : `url(${likeIcon})`;
+  };
+
+  setIcon();
+
+  btn.addEventListener("mouseenter", () => {
+    if (btn.classList.contains("card__like-btn_active")) {
+      btn.style.backgroundImage = `url(${likeActiveHover})`;
+    }
+  });
+
+  btn.addEventListener("mouseleave", setIcon);
+
+  btn.addEventListener("click", () => {
+    btn.classList.toggle("card__like-btn_active");
+    setIcon();
+  });
+}
+
+document.querySelectorAll(".modal__close-btn").forEach((btn) => {
+  if (!btn.closest("#preview-modal")) {
+    btn.style.backgroundImage = `url(${closeDark})`;
+    btn.style.backgroundRepeat = "no-repeat";
+    btn.style.backgroundSize = "contain";
+    btn.style.backgroundPosition = "center";
+  }
+});
+
+document.querySelectorAll(".card__like-btn").forEach(wireLikeButton);
+
 const initialCards = [
-  {
-    name: "Val Thorens",
-    link: "./images/1-photo-by-moritz-feldmann-from-pexels.jpg",
-  },
-  {
-    name: "Restaurant terrace",
-    link: "./images/2-photo-by-ceiline-from-pexels.jpg",
-  },
-  {
-    name: "An outdoor cafe",
-    link: "./images/3-photo-by-tubanur-dogan-from-pexels.jpg",
-  },
+  { name: "Val Thorens", link: img1 },
+  { name: "Restaurant terrace", link: img2 },
+  { name: "An outdoor cafe", link: img3 },
   {
     name: "A very long bridge, over the forest in the middle of the jungle",
-    link: "./images/4-photo-by-maurice-laschet-from-pexels.jpg",
+    link: img4,
   },
-  {
-    name: "Tunnel with morning light",
-    link: "./images/5-photo-by-van-anh-nguyen-from-pexels.jpg",
-  },
-  {
-    name: "Mountain house",
-    link: "./images/6-photo-by-moritz-feldmann-from-pexels.jpg",
-  },
+  { name: "Tunnel with morning light", link: img5 },
+  { name: "Mountain house", link: img6 },
 ];
 
 const cardsContainer = document.querySelector(".cards__list");
@@ -63,11 +138,12 @@ function handleEscapeKeyPress(evt) {
 
 function openModal(modal) {
   modal.classList.add("modal_is-opened");
-  document.addEventListener("keydown", handleEscapeKeyPress); // add on open
+  document.addEventListener("keydown", handleEscapeKeyPress);
 }
+
 function closeModal(modal) {
   modal.classList.remove("modal_is-opened");
-  document.removeEventListener("keydown", handleEscapeKeyPress); // remove on close
+  document.removeEventListener("keydown", handleEscapeKeyPress);
 }
 
 document.querySelectorAll(".modal").forEach((modal) => {
@@ -96,8 +172,16 @@ function handleEditProfileSubmit(evt) {
 }
 editProfileForm.addEventListener("submit", handleEditProfileSubmit);
 
-newPostBtn.addEventListener("click", () => openModal(newPostModal));
-newPostCloseBtn.addEventListener("click", () => closeModal(newPostModal));
+newPostBtn.addEventListener("click", () => {
+  resetValidationState(newPostForm, validationSettings);
+  openModal(newPostModal);
+});
+
+newPostCloseBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  closeModal(newPostModal);
+});
 
 function handleNewPostSubmit(evt) {
   evt.preventDefault();
@@ -119,7 +203,6 @@ function handleNewPostSubmit(evt) {
 
   closeModal(newPostModal);
 }
-
 newPostForm.addEventListener("submit", handleNewPostSubmit);
 
 function getCardElement(data) {
@@ -136,16 +219,10 @@ function getCardElement(data) {
   img.src = data.link;
   img.alt = data.name;
 
-  if (likeBtn) {
-    likeBtn.addEventListener("click", () => {
-      likeBtn.classList.toggle("card__like-btn_active");
-    });
-  }
+  wireLikeButton(likeBtn);
 
   if (deleteBtn) {
-    deleteBtn.addEventListener("click", () => {
-      cardElement.remove();
-    });
+    wireDeleteButton(deleteBtn, cardElement);
   }
 
   img.addEventListener("click", () => {

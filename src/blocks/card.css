@@ -63,7 +63,6 @@
   height: 32px;
   border: none;
   background: transparent;
-  background-image: url(../images/delete.png);
   background-repeat: no-repeat;
   background-size: contain;
   cursor: pointer;
@@ -77,7 +76,7 @@
   transform: scale(0.96);
 }
 .card__delete-btn:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid currentcolor;
   outline-offset: 2px;
 }
 
